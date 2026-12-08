@@ -3821,6 +3821,40 @@
         }
       }
     },
+    "All-In-One Toolbar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra de herramientas de Todo en uno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barre d’outils Tout-en-un"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オールインワンのツールバー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多合一工具栏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多合一工具列"
+          }
+        }
+      }
+    },
     "All-In-One opens with the area it last took, framed to adjust or take again. Without it, All-In-One opens with nothing chosen, and L brings back the last area you took since OhMyShot opened." : {
       "localizations" : {
         "es" : {
@@ -5736,6 +5770,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基礎 URL"
+          }
+        }
+      }
+    },
+    "Before an area is chosen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de elegir un área"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de choisir une zone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "範囲を選ぶ前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择区域之前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇區域之前"
           }
         }
       }
@@ -8131,6 +8199,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在工具列中選擇其他語言。"
+          }
+        }
+      }
+    },
+    "Choose the buttons each All-In-One bar shows, and drag them into the order you want. Auto, Area, Window, and Screen always show before an area is chosen. A button left out keeps its key. Copy shows only while screenshots aren’t copied after capture, and Upload once a destination is set up." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige los botones que muestra cada barra de Todo en uno y arrástralos para ordenarlos como quieras. Automático, Área, Ventana y Pantalla siempre aparecen antes de elegir un área. Un botón que quites conserva su tecla. Copiar solo aparece cuando las capturas no se copian automáticamente, y Subir cuando hay un destino configurado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les boutons qu’affiche chaque barre Tout-en-un et faites-les glisser dans l’ordre voulu. Auto, Zone, Fenêtre et Écran s’affichent toujours avant de choisir une zone. Un bouton retiré garde sa touche. Copier n’apparaît que lorsque les captures ne sont pas copiées automatiquement, et Téléverser une fois une destination configurée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オールインワンの各バーに表示するボタンを選び、ドラッグして好きな順序に並べ替えます。範囲を選ぶ前の「自動」「範囲」「ウインドウ」「画面」は常に表示されます。表示しないボタンもキーはそのまま使えます。「コピー」はスクリーンショット後に自動でコピーしないときだけ、「アップロード」はアップロード先を設定すると表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择每条多合一栏显示的按钮，并拖移它们排成你想要的顺序。选择区域之前，“自动”“区域”“窗口”和“屏幕”始终显示。隐藏的按钮仍保留其按键。“拷贝”仅在截图后不自动拷贝时显示，“上传”在设置好上传目标后显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇每條「多合一」列顯示的按鈕，並拖移它們排成你想要的順序。選擇區域之前，「自動」、「區域」、「視窗」和「螢幕」一律顯示。隱藏的按鈕仍保留其按鍵。「拷貝」僅在截圖後不自動拷貝時顯示，「上傳」在設定好目的地後顯示。"
+          }
+        }
+      }
+    },
+    "Choose the buttons on All-In-One’s two bars, and their order: the modes at the foot of the screen before an area is chosen, and the buttons under the area. Copy & Close, left out until you choose it, copies the capture and ends there, without a Quick Access card. A button left out keeps its key." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige los botones de las dos barras de Todo en uno y su orden: los modos al pie de la pantalla antes de elegir un área y los botones bajo el área. Copiar y cerrar, que no aparece hasta que lo eliges, copia la captura y termina ahí, sin tarjeta de Acceso rápido. Un botón que quites conserva su tecla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les boutons des deux barres de Tout-en-un, et leur ordre : les modes au bas de l’écran avant de choisir une zone, et les boutons sous la zone. Copier et fermer, absent tant que vous ne le choisissez pas, copie la capture et s’arrête là, sans carte Accès rapide. Un bouton retiré garde sa touche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オールインワンの2つのバーのボタンと、その順序を選びます。範囲を選ぶ前に画面下部に表示されるモードと、範囲の下に表示されるボタンです。「コピーして閉じる」は選ぶまで表示されません。キャプチャをコピーしてそこで終了し、クイックアクセスカードは表示しません。表示しないボタンもキーはそのまま使えます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择多合一两条栏中的按钮及其顺序：选择区域之前屏幕底部的模式，以及区域下方的按钮。“拷贝并关闭”在你勾选前不会显示；它拷贝截图后就此结束，不显示快速访问卡片。隐藏的按钮仍保留其按键。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇「多合一」兩條列中的按鈕及其順序：選擇區域之前螢幕底部的模式，以及區域下方的按鈕。「拷貝並關閉」在你勾選前不會顯示；它拷貝擷取內容後就此結束，不顯示快速取用卡片。隱藏的按鈕仍保留其按鍵。"
           }
         }
       }
@@ -12989,6 +13125,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂磚塊…"
+          }
+        }
+      }
+    },
+    "Customize Toolbar…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar barra de herramientas…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser la barre d’outils…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツールバーをカスタマイズ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定工具栏…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂工具列…"
           }
         }
       }
@@ -34852,6 +35022,47 @@
         }
       }
     },
+    "SEARCH_KEYWORDS_ALL_IN_ONE" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "toolbar, buttons, modes, reorder, rearrange, copy and close, copy & close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "barra de herramientas, botones, modos, reordenar, ordenar, copiar y cerrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "barre d’outils, boutons, modes, réorganiser, ordre, copier et fermer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツールバー, ボタン, モード, 並べ替え, 並び替え, コピーして閉じる"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具栏, 按钮, 模式, 排序, 重新排列, 拷贝并关闭, 复制并关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具列, 按鈕, 模式, 排序, 重新排列, 拷貝並關閉, 複製並關閉"
+          }
+        }
+      }
+    },
     "SEARCH_KEYWORDS_APPROVED_APPS" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -46458,6 +46669,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "烏克蘭文與英文"
+          }
+        }
+      }
+    },
+    "Under the area" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajo el área"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous la zone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "範囲の下"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区域下方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "區域下方"
           }
         }
       }

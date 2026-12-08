@@ -16,7 +16,8 @@ public final class SettingsStore {
         didSet { defaults.set(showMenuBarIcon, forKey: Key.showMenuBarIcon) }
     }
 
-    /// Which tiles the menu bar launcher shows, and in what order: every tile in its own order until chosen.
+    /// Which tiles the menu bar launcher shows, and in what order: every tile in its own order until chosen. None is
+    /// hidden until chosen, so only the order and the tiles left out are kept.
     public var launcherTiles: LauncherTileLayout {
         didSet {
             defaults.set(launcherTiles.order, forKey: Key.launcherTileOrder)
@@ -553,6 +554,26 @@ public final class SettingsStore {
         }
     }
 
+    /// Which buttons the toolbar under All-In-One's area shows, and in what order (Settings › Capture › All-In-One ›
+    /// Customize Toolbar…): every button in its own order, Copy & Close left out, until chosen.
+    public var allInOneToolbar: ItemLayout {
+        didSet {
+            defaults.set(allInOneToolbar.order, forKey: Key.allInOneToolbarOrder)
+            defaults.set(allInOneToolbar.hidden.sorted(), forKey: Key.allInOneToolbarHidden)
+            defaults.set(allInOneToolbar.shown.sorted(), forKey: Key.allInOneToolbarShown)
+        }
+    }
+
+    /// Which of All-In-One's modes the bar at the foot of the screen shows before an area is chosen, and in what order,
+    /// after Auto, Area, Window, and Screen (Customize Toolbar… too): every mode in its own order until chosen. None is
+    /// hidden until chosen, so only the order and the modes left out are kept.
+    public var allInOneModes: ItemLayout {
+        didSet {
+            defaults.set(allInOneModes.order, forKey: Key.allInOneModesOrder)
+            defaults.set(allInOneModes.hidden.sorted(), forKey: Key.allInOneModesHidden)
+        }
+    }
+
     /// Screenshots of an area or a display leave out the menu bar and the Dock, the wallpaper showing in their place.
     /// Off by default: a screenshot is the screen as it shows. A window's capture never has them anyway.
     public var screenshotsHideMenuBar: Bool {
@@ -724,6 +745,11 @@ public final class SettingsStore {
             .snapSelectionToText: false,
             .showsCodesInSelection: true,
             .allInOneRemembersArea: false,
+            .allInOneToolbarOrder: [String](),
+            .allInOneToolbarHidden: [String](),
+            .allInOneToolbarShown: [String](),
+            .allInOneModesOrder: [String](),
+            .allInOneModesHidden: [String](),
             .remembersCaptureMethod: false,
             .screenshotsHideMenuBar: false,
             .screenshotsHideDock: false,
@@ -839,6 +865,15 @@ public final class SettingsStore {
         hidesDesktopIcons = defaults.bool(forKey: Key.hidesDesktopIcons)
         let remembersArea = defaults.bool(forKey: Key.allInOneRemembersArea)
         allInOneRemembersArea = remembersArea
+        allInOneToolbar = ItemLayout(
+            order: defaults.stringArray(forKey: Key.allInOneToolbarOrder) ?? [],
+            hidden: Set(defaults.stringArray(forKey: Key.allInOneToolbarHidden) ?? []),
+            shown: Set(defaults.stringArray(forKey: Key.allInOneToolbarShown) ?? [])
+        )
+        allInOneModes = ItemLayout(
+            order: defaults.stringArray(forKey: Key.allInOneModesOrder) ?? [],
+            hidden: Set(defaults.stringArray(forKey: Key.allInOneModesHidden) ?? [])
+        )
         remembersCaptureMethod = defaults.bool(forKey: Key.remembersCaptureMethod)
         screenshotsHideMenuBar = defaults.bool(forKey: Key.screenshotsHideMenuBar)
         screenshotsHideDock = defaults.bool(forKey: Key.screenshotsHideDock)
@@ -1010,6 +1045,8 @@ public final class SettingsStore {
         windowShadow = fresh.windowShadow
         windowBackground = fresh.windowBackground
         allInOneRemembersArea = fresh.allInOneRemembersArea
+        allInOneToolbar = fresh.allInOneToolbar
+        allInOneModes = fresh.allInOneModes
         remembersCaptureMethod = fresh.remembersCaptureMethod
         screenshotsHideMenuBar = fresh.screenshotsHideMenuBar
         screenshotsHideDock = fresh.screenshotsHideDock
@@ -1134,6 +1171,11 @@ public final class SettingsStore {
         case copyAfterCapture
         case hidesDesktopIcons
         case allInOneRemembersArea
+        case allInOneToolbarOrder
+        case allInOneToolbarHidden
+        case allInOneToolbarShown
+        case allInOneModesOrder
+        case allInOneModesHidden
         case remembersCaptureMethod
         case screenshotsHideMenuBar
         case screenshotsHideDock
