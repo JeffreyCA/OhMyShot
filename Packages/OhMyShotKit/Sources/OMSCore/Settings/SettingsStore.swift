@@ -545,6 +545,12 @@ public final class SettingsStore {
         didSet { defaults.set(windowBackground.rawValue, forKey: Key.windowBackground) }
     }
 
+    /// A click on a window in All-In-One's Auto captures it at once, as Capture on the bar would, rather than framing it
+    /// to choose what to do with it. Off by default: a click frames the window.
+    public var allInOneCapturesClickedWindow: Bool {
+        didSet { defaults.set(allInOneCapturesClickedWindow, forKey: Key.allInOneCapturesClickedWindow) }
+    }
+
     /// All-In-One opens with the area it last captured, framed to adjust or take again. Off by default: All-In-One opens
     /// with nothing chosen.
     public var allInOneRemembersArea: Bool {
@@ -681,13 +687,24 @@ public final class SettingsStore {
         didSet { defaults.set(deletesCapturesImmediately, forKey: Key.deletesCapturesImmediately) }
     }
 
+    /// Which buttons a Quick Access card shows, and in what order (Settings › Quick Access › Customize Buttons…): Copy and
+    /// Save, and down its sides every button in its own order, AirDrop and Share… left out, until chosen.
+    public var quickAccessButtons: ItemLayout {
+        didSet {
+            defaults.set(quickAccessButtons.order, forKey: Key.quickAccessButtonsOrder)
+            defaults.set(quickAccessButtons.hidden.sorted(), forKey: Key.quickAccessButtonsHidden)
+            defaults.set(quickAccessButtons.shown.sorted(), forKey: Key.quickAccessButtonsShown)
+        }
+    }
+
     /// The Quick Access settings together, as the cards read them.
     public var quickAccessPreferences: QuickAccessPreferences {
         QuickAccessPreferences(
             corner: quickAccessCorner, offset: quickAccessOffset, size: quickAccessSize, onPointerDisplay: quickAccessOnPointerDisplay,
             autoHidesAtEdge: quickAccessAutoHidesAtEdge,
             closeAfter: quickAccessCloseAfter, closeAction: quickAccessCloseAction,
-            closesAfterAction: quickAccessClosesAfterAction, deletesImmediately: deletesCapturesImmediately
+            closesAfterAction: quickAccessClosesAfterAction, deletesImmediately: deletesCapturesImmediately,
+            buttons: quickAccessButtons
         )
     }
 
@@ -756,6 +773,7 @@ public final class SettingsStore {
             .recordingsHideMenuBar: false,
             .recordingsHideDock: false,
             .windowShadow: true,
+            .allInOneCapturesClickedWindow: false,
             .selfTimerDelay: Default.selfTimerDelay,
             .pinCornerRadius: 12.0,
             .pinShadow: true,
@@ -799,6 +817,9 @@ public final class SettingsStore {
             .quickAccessCloseAction: Default.quickAccessCloseAction.rawValue,
             .quickAccessClosesAfterAction: true,
             .deletesCapturesImmediately: false,
+            .quickAccessButtonsOrder: [String](),
+            .quickAccessButtonsHidden: [String](),
+            .quickAccessButtonsShown: [String](),
         ]
         defaults.register(defaults: Dictionary(uniqueKeysWithValues: registered.map { ($0.key.rawValue, $0.value) }))
         showMenuBarIcon = defaults.bool(forKey: Key.showMenuBarIcon)
@@ -882,6 +903,7 @@ public final class SettingsStore {
         lastCaptureMethod = defaults.string(forKey: Key.lastCaptureMethod).flatMap(CaptureMethod.init(rawValue:)) ?? .area
         windowShadow = defaults.bool(forKey: Key.windowShadow)
         windowBackground = defaults.string(forKey: Key.windowBackground).flatMap(WindowBackground.init(rawValue:)) ?? .asScreenshots
+        allInOneCapturesClickedWindow = defaults.bool(forKey: Key.allInOneCapturesClickedWindow)
         // Only while it is remembered: an area kept before (when remembering was on by default, too) would otherwise come
         // back with L long after it was taken.
         allInOneArea = remembersArea
@@ -899,6 +921,11 @@ public final class SettingsStore {
         quickAccessCloseAction = defaults.string(forKey: Key.quickAccessCloseAction).flatMap(QuickAccessCloseAction.init(rawValue:)) ?? Default.quickAccessCloseAction
         quickAccessClosesAfterAction = defaults.bool(forKey: Key.quickAccessClosesAfterAction)
         deletesCapturesImmediately = defaults.bool(forKey: Key.deletesCapturesImmediately)
+        quickAccessButtons = ItemLayout(
+            order: defaults.stringArray(forKey: Key.quickAccessButtonsOrder) ?? [],
+            hidden: Set(defaults.stringArray(forKey: Key.quickAccessButtonsHidden) ?? []),
+            shown: Set(defaults.stringArray(forKey: Key.quickAccessButtonsShown) ?? [])
+        )
         copyAfterCapture = defaults.bool(forKey: Key.copyAfterCapture)
         uploadAfterCapture = defaults.bool(forKey: Key.uploadAfterCapture)
         copyLinkAfterUpload = defaults.bool(forKey: Key.copyLinkAfterUpload)
@@ -1044,6 +1071,7 @@ public final class SettingsStore {
         replaySound = fresh.replaySound
         windowShadow = fresh.windowShadow
         windowBackground = fresh.windowBackground
+        allInOneCapturesClickedWindow = fresh.allInOneCapturesClickedWindow
         allInOneRemembersArea = fresh.allInOneRemembersArea
         allInOneToolbar = fresh.allInOneToolbar
         allInOneModes = fresh.allInOneModes
@@ -1062,6 +1090,7 @@ public final class SettingsStore {
         quickAccessCloseAction = fresh.quickAccessCloseAction
         quickAccessClosesAfterAction = fresh.quickAccessClosesAfterAction
         deletesCapturesImmediately = fresh.deletesCapturesImmediately
+        quickAccessButtons = fresh.quickAccessButtons
     }
 
     /// A recording's choice: its own once it has one, else the choice for screenshots as it stands now, kept from then
@@ -1184,6 +1213,7 @@ public final class SettingsStore {
         case lastCaptureMethod
         case windowShadow
         case windowBackground
+        case allInOneCapturesClickedWindow
         case allInOneArea
         case quickAccessCorner
         case quickAccessSize
@@ -1195,6 +1225,9 @@ public final class SettingsStore {
         case quickAccessCloseAction
         case quickAccessClosesAfterAction
         case deletesCapturesImmediately
+        case quickAccessButtonsOrder
+        case quickAccessButtonsHidden
+        case quickAccessButtonsShown
         case uploadAfterCapture
         case copyLinkAfterUpload
         case saveAfterCapture
