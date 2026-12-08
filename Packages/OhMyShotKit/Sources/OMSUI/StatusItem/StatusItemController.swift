@@ -168,6 +168,8 @@ public final class StatusItemController {
     /// The open launcher's commands, for the arrow keys; nil while it is closed.
     var launcherModel: CaptureLauncherModel?
     private var launcherKeyMonitor: Any?
+    /// Closes the open launcher on a click in another app.
+    var launcherClicks = OutsideClickWatch()
     /// Whether Settings wants the icon; a recording shows it regardless while it runs.
     private var wantsVisible = false
     /// Actions while recording; nil when idle.
@@ -595,6 +597,7 @@ public final class StatusItemController {
     /// Close synchronously before a capture freezes the screen, including captures started by a hotkey.
     public func dismissLauncher() {
         launcher.close()
+        launcherClicks.stop()
     }
 
     private func configureLauncherButton(_ item: NSStatusItem) {
@@ -633,8 +636,7 @@ public final class StatusItemController {
         launcher.delegate = launcherDelegate
         launcherDelegate.didClose = { [weak self, weak button] in
             button?.highlight(false)
-            self?.launcher.contentViewController = nil
-            self?.stopLauncherKeys()
+            self?.launcherClosed()
         }
         launcherHighlight.cell = nil
         launcherHighlight.fromKeys = false
@@ -656,6 +658,20 @@ public final class StatusItemController {
         button.highlight(true)
         launcher.contentViewController?.view.window?.makeKey()
         startLauncherKeys(for: model)
+        launcherOpened()
+    }
+
+    /// The launcher is open: a click in another app closes it, as one in this app does. A row's menu leaves it open,
+    /// and the click that closes the menu closes only the menu, as anywhere in macOS.
+    func launcherOpened() {
+        launcherClicks.start { [weak self] in self?.dismissLauncher() }
+    }
+
+    /// The launcher closed, however it was closed.
+    func launcherClosed() {
+        launcher.contentViewController = nil
+        stopLauncherKeys()
+        launcherClicks.stop()
     }
 
     /// While the launcher is open its window's keys pass here first: the arrow keys move the highlight as they move

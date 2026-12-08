@@ -695,6 +695,15 @@ public final class SettingsStore {
         didSet { defaults.set(deletesCapturesImmediately, forKey: Key.deletesCapturesImmediately) }
     }
 
+    /// Seconds a Quick Access card moved to the Trash waits under Undo before it goes, and its capture with it; 0 sends
+    /// it on at once, without Undo. 5 by default.
+    public var quickAccessUndoTime: Int {
+        didSet { defaults.set(quickAccessUndoTime, forKey: Key.quickAccessUndoTime) }
+    }
+
+    /// The times Settings offers for undoing a card's Delete, in seconds; 0 is Off.
+    public static let quickAccessUndoTimes = [0, 2, 5]
+
     /// Which buttons a Quick Access card shows, and in what order (Settings › Quick Access › Customize Buttons…): Copy and
     /// Save, and down its sides every button in its own order, AirDrop and Share… left out, until chosen.
     public var quickAccessButtons: ItemLayout {
@@ -712,7 +721,7 @@ public final class SettingsStore {
             autoHidesAtEdge: quickAccessAutoHidesAtEdge,
             closeAfter: quickAccessCloseAfter, closeAction: quickAccessCloseAction,
             closesAfterAction: quickAccessClosesAfterAction, deletesImmediately: deletesCapturesImmediately,
-            buttons: quickAccessButtons
+            undoTime: quickAccessUndoTime, buttons: quickAccessButtons
         )
     }
 
@@ -825,6 +834,7 @@ public final class SettingsStore {
             .quickAccessCloseAction: Default.quickAccessCloseAction.rawValue,
             .quickAccessClosesAfterAction: true,
             .deletesCapturesImmediately: false,
+            .quickAccessUndoTime: Default.quickAccessUndoTime,
             .quickAccessButtonsOrder: [String](),
             .quickAccessButtonsHidden: [String](),
             .quickAccessButtonsShown: [String](),
@@ -929,6 +939,8 @@ public final class SettingsStore {
         quickAccessCloseAction = defaults.string(forKey: Key.quickAccessCloseAction).flatMap(QuickAccessCloseAction.init(rawValue:)) ?? Default.quickAccessCloseAction
         quickAccessClosesAfterAction = defaults.bool(forKey: Key.quickAccessClosesAfterAction)
         deletesCapturesImmediately = defaults.bool(forKey: Key.deletesCapturesImmediately)
+        let undoTime = defaults.object(forKey: Key.quickAccessUndoTime) as? Int
+        quickAccessUndoTime = undoTime.flatMap { Self.quickAccessUndoTimes.contains($0) ? $0 : nil } ?? Default.quickAccessUndoTime
         quickAccessButtons = ItemLayout(
             order: defaults.stringArray(forKey: Key.quickAccessButtonsOrder) ?? [],
             hidden: Set(defaults.stringArray(forKey: Key.quickAccessButtonsHidden) ?? []),
@@ -1100,6 +1112,7 @@ public final class SettingsStore {
         quickAccessCloseAction = fresh.quickAccessCloseAction
         quickAccessClosesAfterAction = fresh.quickAccessClosesAfterAction
         deletesCapturesImmediately = fresh.deletesCapturesImmediately
+        quickAccessUndoTime = fresh.quickAccessUndoTime
         quickAccessButtons = fresh.quickAccessButtons
     }
 
@@ -1149,6 +1162,7 @@ public final class SettingsStore {
         static let quickAccessSize = QuickAccessSize.medium
         static let quickAccessCloseAfter = 0
         static let quickAccessCloseAction = QuickAccessCloseAction.close
+        static let quickAccessUndoTime = 5
         static let watermarkTone = Watermark.Tone.dark
         static let watermarkOpacity = 0.15
         static let watermarkSize = 0.035
@@ -1235,6 +1249,7 @@ public final class SettingsStore {
         case quickAccessCloseAction
         case quickAccessClosesAfterAction
         case deletesCapturesImmediately
+        case quickAccessUndoTime
         case quickAccessButtonsOrder
         case quickAccessButtonsHidden
         case quickAccessButtonsShown

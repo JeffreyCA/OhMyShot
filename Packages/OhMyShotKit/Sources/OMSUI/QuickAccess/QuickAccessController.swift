@@ -251,11 +251,11 @@ public final class QuickAccessController {
     }()
     var thumbnailUpdates: [UUID: Task<Void, Never>] = [:]
     /// Cards moved to the Trash and waiting to go, oldest first, each with the task that sends it on. A card stays
-    /// `trashDelay` under Undo, still in `items`, and only then is its capture moved to the Trash, which takes its
-    /// record, marks, and text with it: Undo, ⌘Z, and Restore Recently Closed bring it back until then.
+    /// under Undo for as long as Settings gives it, still in `items`, and only then is its capture moved to the Trash,
+    /// which takes its record, marks, and text with it: Undo, ⌘Z, and Restore Recently Closed bring it back until then.
     private(set) var trashing: [(id: UUID, sender: Task<Void, Never>)] = []
-    /// How long a card moved to the Trash waits under Undo.
-    static let trashDelay: Duration = .seconds(5)
+    /// Waits out a card's time under Undo; tests have it wait less.
+    var waitUnderUndo: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     /// The display the stack sits on.
     private var displayID: CGDirectDisplayID?
     private var windowLease: ActiveResources.Lease?
@@ -864,6 +864,7 @@ public final class QuickAccessController {
         stack?.quickLook.close()
         stack?.quickLook.detach()
         stack?.closeOverflowPicker()
+        stack?.swipeLatch.cancel()
         panel?.orderOut(nil)
         panel = nil
         stack = nil
@@ -979,9 +980,9 @@ public final class QuickAccessController {
         }
     }
 
-    /// Moves a capture to the Trash: its card waits `trashDelay` under Undo, then goes, and its capture with it. When
-    /// that card had the keyboard, the keyboard moves on to the card beside it; a card trashed with the pointer leaves
-    /// the keyboard where it is.
+    /// Moves a capture to the Trash: its card waits under Undo as long as Settings gives it, then goes, and its capture
+    /// with it; with Undo off it goes at once. When that card had the keyboard, the keyboard moves on to the card beside
+    /// it; a card trashed with the pointer leaves the keyboard where it is.
     private func trash(_ item: QuickAccessItem) {
         guard items.contains(where: { $0.id == item.id }), !isTrashing(item.id) else { return }
         guard !actions.isBeingEdited(item) else {
@@ -996,8 +997,29 @@ public final class QuickAccessController {
         let hadKeyboard = selectedID == item.id
         schedule.forget(item.id)
         countdownVisuals[item.id] = nil
+        let undoTime = actions.preferences().undoTime
+        let hadPanel = panel != nil
+        if undoTime > 0 {
+            holdUnderUndo(item, for: .seconds(undoTime))
+        } else {
+            goToTrash(item)
+        }
+        if hadKeyboard {
+            if let next { focus(on: next) }
+            else { select(nil) }
+        }
+        syncPreviewAfterChange()
+        let failedToGo = undoTime == 0 && self.item(item.id) != nil
+        if hadPanel, !failedToGo {
+            VoiceOver.announce(CaptureDeletionWording(immediately: actions.preferences().deletesImmediately).done, from: panel)
+        }
+    }
+
+    /// Keeps a trashed card under Undo for `time`, and then sends it on.
+    private func holdUnderUndo(_ item: QuickAccessItem, for time: Duration) {
+        let wait = waitUnderUndo
         let sender = Task { [weak self] in
-            try? await Task.sleep(for: Self.trashDelay)
+            try? await wait(time)
             guard !Task.isCancelled else { return }
             self?.finishTrashing(item.id)
         }
@@ -1005,20 +1027,17 @@ public final class QuickAccessController {
         stack?.setTrashing(true, for: item.id)
         stack?.updateOverflow(overflowItems)
         updateCountdowns()
-        if hadKeyboard {
-            if let next { focus(on: next) }
-            else { select(nil) }
-        }
-        syncPreviewAfterChange()
-        if let panel {
-            VoiceOver.announce(CaptureDeletionWording(immediately: actions.preferences().deletesImmediately).done, from: panel)
-        }
     }
 
     /// A card's wait under Undo is over: it goes, and its capture to the Trash.
     private func finishTrashing(_ id: UUID) {
         guard isTrashing(id), let index = items.firstIndex(where: { $0.id == id }) else { return }
-        sendToTrash(items[index])
+        goToTrash(items[index])
+    }
+
+    /// The card goes, and its capture to the Trash.
+    private func goToTrash(_ item: QuickAccessItem) {
+        sendToTrash(item)
         refresh()
         if !items.isEmpty, !isTuckedAtEdge {
             scheduleEdgeTuckIfEligible(delay: edgeHideLeaveDelay)

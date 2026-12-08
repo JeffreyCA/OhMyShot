@@ -101,6 +101,8 @@ final class CardStackView: NSView, NSPopoverDelegate {
     }
 
     private var cards: [UUID: CaptureCardView] = [:]
+    /// Keeps each trackpad swipe on the card it began on.
+    let swipeLatch = CardSwipeLatch()
     private var generation = 0
     private var edgeTuckOffsetX: CGFloat = 0
     private var stackTrackingArea: NSTrackingArea?
@@ -225,6 +227,7 @@ final class CardStackView: NSView, NSPopoverDelegate {
     private func takeDepartingCards(keeping ids: Set<UUID>) -> [CaptureCardView] {
         let leaving = cards.values.filter { !ids.contains($0.item.id) }
         for card in leaving {
+            swipeLatch.release(card)
             card.beginDeparture()
             cards[card.item.id] = nil
         }
@@ -516,6 +519,7 @@ final class CardStackView: NSView, NSPopoverDelegate {
 
     private func makeCard(for item: QuickAccessItem) -> CaptureCardView {
         let card = CaptureCardView(item: item, size: size)
+        card.swipeLatch = swipeLatch
         card.deletesImmediately = deletesImmediately
         card.buttons = buttons
         card.onCommand = { [weak self, weak card] command in card.map { self?.onCommand?(command, $0.item) } }
