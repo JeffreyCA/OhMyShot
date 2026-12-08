@@ -79,6 +79,9 @@ extension CompositionRoot {
             // Drawn over the screen, not taken from it: no Screen Recording needed.
             toggleScreenGuides()
             return
+        case .measure where clearsPinnedMeasurements(from: source):
+            pinnedMeasurements.clear()
+            return
         default:
             break
         }
@@ -275,6 +278,12 @@ extension CompositionRoot {
         recordUse(of: feature, from: source)
     }
 
+    /// Whether Measure, run from `source`, clears the measurements pinned from it rather than measure: from its shortcut or
+    /// its menu item while any are pinned and no overlay is up, and never from the URL API or a Shortcuts action.
+    func clearsPinnedMeasurements(from source: UsageTelemetry.Source) -> Bool {
+        source != .automation && pinnedMeasurements.clearsOnShortcut(overlayIsUp: overlay.isActive || captures.preparingRequestID != nil)
+    }
+
     /// Cancels an active overlay when another shortcut fires; returns true if pressing the same shortcut toggled it off.
     private func handleActiveOverlaySwitch(for trigger: OverlayShortcutTracker.Trigger, opensOverlay: Bool) -> Bool {
         let trackerKey = ObjectIdentifier(self)
@@ -296,13 +305,15 @@ extension CompositionRoot {
     }
 
     /// Counts a feature's use in usage data, unless running it now only stops what it started: a recording or its
-    /// countdown, a Self-Timer countdown, or a scrolling capture.
+    /// countdown, a Self-Timer countdown, a scrolling capture, or the measurements pinned from Measure, which its shortcut
+    /// and menu item clear.
     private func recordUse(of feature: String, from source: UsageTelemetry.Source) {
         let stops = switch feature {
         case "recordScreen": recordings.isRecording || recordings.isCountingDown
         case "selfTimer": captures.isSelfTimerRunning
         case "scrollingCapture": scrolling.isCapturing
         case "screenGuides": isGuidesActive
+        case "measure": clearsPinnedMeasurements(from: source)
         default: false
         }
         if !stops { usageTelemetry?.recordFeature(feature, from: source) }

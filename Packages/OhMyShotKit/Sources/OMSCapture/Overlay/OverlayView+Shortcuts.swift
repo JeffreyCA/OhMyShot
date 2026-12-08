@@ -148,9 +148,8 @@ extension OverlayView {
     private func handleMeasureCharacter(_ character: String?, event: NSEvent) -> Bool {
         guard purpose == .measure else { return false }
         if character == "u" { return toggleRulerUnit() }
-        guard character == "f", event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
-        if let imprint = measure?.imprint { delegate?.overlayView(self, didCaptureMeasurement: imprint.measurement, of: imprint.frame) }
-        return true
+        guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
+        return handleMeasureKey(character)
     }
 
     private func handleAreaCharacter(_ character: String?, event: NSEvent) {
