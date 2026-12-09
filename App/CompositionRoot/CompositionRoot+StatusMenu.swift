@@ -97,6 +97,17 @@ extension CompositionRoot {
                 self?.handle(.captureFormula, from: .menu)
             },
             .init(title: String(localized: "Translate Area"), systemImage: "translate", shortcut: .translateArea) { [weak self] in self?.handle(.translateArea, from: .menu) },
+            .init(
+                title: String(localized: "Live Translate"),
+                systemImage: "captions.bubble",
+                shortcut: .liveTranslate,
+                currentTitle: { [weak self] in
+                    self?.isLiveTranslationActive == true ? String(localized: "Stop Live Translate") : String(localized: "Live Translate")
+                },
+                isActiveStatus: { [weak self] in self?.isLiveTranslationActive == true }
+            ) { [weak self] in
+                self?.handle(.liveTranslate, from: .menu)
+            },
         ]
         let toolEntries: [StatusItemController.Entry] = [
             .init(title: String(localized: "Pick Color"), systemImage: "eyedropper", shortcut: .pickColor) { [weak self] in self?.handle(.pickColor, from: .menu) },
@@ -135,7 +146,7 @@ extension CompositionRoot {
         ]
         let imageEntries: [StatusItemController.Entry] = [
             // A picture already on disk or on the clipboard, to annotate, pin, or read.
-            .init(title: String(localized: "Open Image"), systemImage: "photo") { [weak self] in
+            .init(id: "openImage", title: String(localized: "Open Image"), systemImage: "photo") { [weak self] in
                 [
                     .init(title: String(localized: "Annotate…"), perform: { [weak self] in
                         self?.usedFromMenu("openAnnotate")
@@ -151,7 +162,7 @@ extension CompositionRoot {
                     }),
                 ]
             },
-            .init(title: String(localized: "From Clipboard"), systemImage: "list.clipboard") { [weak self] in
+            .init(id: "fromClipboard", title: String(localized: "From Clipboard"), systemImage: "list.clipboard") { [weak self] in
                 [
                     .init(
                         title: String(localized: "Annotate"),
@@ -172,7 +183,7 @@ extension CompositionRoot {
                     },
                 ]
             },
-            .init(title: String(localized: "Pins"), systemImage: "pin.circle") { [weak self] in
+            .init(id: "pins", title: String(localized: "Pins"), systemImage: "pin.circle") { [weak self] in
                 [
                     togglePins,
                     .init(
@@ -246,10 +257,11 @@ extension CompositionRoot {
                 },
             ],
             appEntries: [
-                .init(title: String(localized: "Getting Started…"), systemImage: "questionmark.circle") { [weak self] in self?.replayOnboarding() },
-                .init(title: String(localized: "Join Discord"), systemImage: "bubble.left.and.bubble.right") { NSWorkspace.shared.open(CommunityInvite.discord) },
-                .init(title: String(localized: "Donate"), systemImage: "heart") { [weak self] in self?.openDonationPage() },
+                .init(id: "gettingStarted", title: String(localized: "Getting Started…"), systemImage: "questionmark.circle") { [weak self] in self?.replayOnboarding() },
+                .init(id: "joinDiscord", title: String(localized: "Join Discord"), systemImage: "bubble.left.and.bubble.right") { NSWorkspace.shared.open(CommunityInvite.discord) },
+                .init(id: "donate", title: String(localized: "Donate"), systemImage: "heart") { [weak self] in self?.openDonationPage() },
                 .init(
+                    id: "checkForUpdates",
                     title: String(localized: "Check for Updates…"),
                     systemImage: "arrow.triangle.2.circlepath",
                     isEnabled: { [weak self] in self?.updates?.status.canCheck ?? false },
@@ -258,7 +270,7 @@ extension CompositionRoot {
                 ) { [weak self] in
                     self?.updates?.checkNow()
                 },
-                .init(title: String(localized: "What’s New…"), systemImage: "sparkles", isHidden: { [weak self] in self?.updates == nil }) { [weak self] in self?.updates?.showReleaseNotes() },
+                .init(id: "whatsNew", title: String(localized: "What’s New…"), systemImage: "sparkles", isHidden: { [weak self] in self?.updates == nil }) { [weak self] in self?.updates?.showReleaseNotes() },
             ],
             openSettings: { [weak self] in
                 self?.usedFromMenu("openSettings")
@@ -283,7 +295,7 @@ extension CompositionRoot {
     }
 
     private func moreAreaCapturesEntry() -> StatusItemController.Entry {
-        .init(title: String(localized: "More Area Captures"), systemImage: "rectangle.dashed.badge.record") { [weak self] in
+        .init(id: "moreAreaCaptures", title: String(localized: "More Area Captures"), systemImage: "rectangle.dashed.badge.record") { [weak self] in
             [
                 .init(
                     title: String(localized: "Capture Previous Area"),
@@ -306,6 +318,7 @@ extension CompositionRoot {
 
     private func customShortcutsEntry() -> StatusItemController.Entry {
         .init(
+            id: "customShortcuts",
             title: String(localized: "Custom Shortcuts"),
             systemImage: "slider.horizontal.3",
             isHidden: { [weak self] in self?.customShortcuts.shortcuts.isEmpty != false }
@@ -345,7 +358,7 @@ extension CompositionRoot {
     private func replayEntries() -> [StatusItemController.Entry] {
         guard #available(macOS 27, *), replay != nil else { return [] }
         return [
-            .init(title: String(localized: "Keep Last 15 Seconds"), systemImage: "gobackward.15") { [weak self] in self?.replayMenu() ?? [] },
+            .init(id: "keepLast15Seconds", title: String(localized: "Keep Last 15 Seconds"), systemImage: "gobackward.15") { [weak self] in self?.replayMenu() ?? [] },
         ]
     }
 
